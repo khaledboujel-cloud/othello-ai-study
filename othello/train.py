@@ -36,9 +36,11 @@ CLASSIC_EVAL_W = np.array([2.0, 8.0, 0.0, 150.0, 0.0, 0.0, 0.0, 0.0, 0.0,
                            0.0, 0.0, 0.0])
 # Per-feature pull towards CLASSIC_EVAL_W, in raw evaluation points: the core
 # (piece/mobility/corner) is pinned, the auxiliary features are free to be
-# learned.  Chosen by held-out matches; see README "Tuning".
-EVAL_PRIOR = np.array([0.5, 0.5, 0.05, 0.5, 0.05, 0.05, 0.05, 0.05, 0.05,
-                       0.05, 0.05, 0.05])
+# learned.  Chosen by held-out matches; see README "Tuning".  This is half the
+# pull used in the first published run, which cost ~7 points of match score
+# (59.4% -> 66.5% over 400 depth-6 games on a fresh seed, +7.1 +-2.2 points).
+EVAL_PRIOR = np.array([0.25, 0.25, 0.025, 0.25, 0.025, 0.025, 0.025, 0.025,
+                       0.025, 0.025, 0.025, 0.025])
 
 _REV = np.array([int(f"{i:08b}"[::-1], 2) for i in range(256)], dtype=np.uint64)
 

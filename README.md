@@ -30,9 +30,9 @@ plies.
 | match (new vs. reference) | W/L/D | score ± SE | 95% CI | nodes/game (ref / new) |
 |---|---|---|---|---|
 | learned ordering vs baseline | 184 / 209 / 7 | 46.9% ±1.8% | [43%, 50%] | 2,436k / 928k |
-| **learned evaluation vs baseline** | 237 / 156 / 7 | **60.1% ±1.6%** | **[57%, 63%]** | 2,769k / 2,377k |
-| both learned vs baseline | 226 / 165 / 9 | 57.6% ±1.7% | [54%, 61%] | 2,539k / 960k |
-| learned vs hand-picked weights | 330 / 67 / 3 | 82.9% ±1.1% | [81%, 85%] | 1,157k / 938k |
+| **learned evaluation vs baseline** | 260 / 130 / 10 | **66.2% ±1.5%** | **[63%, 69%]** | 2,294k / 2,407k |
+| both learned vs baseline | 230 / 163 / 7 | 58.4% ±1.6% | [55%, 62%] | 2,597k / 1,096k |
+| learned vs hand-picked weights | 328 / 66 / 6 | 82.8% ±1.1% | [81%, 85%] | 1,155k / 883k |
 
 Search efficiency, 40 midgame positions, fixed depth, transposition table
 cleared per position (node counts are hardware independent):
@@ -48,8 +48,8 @@ cleared per position (node counts are hardware independent):
 
 **What is and is not proven**
 
-* Learned **evaluation** beats the baseline: 60.1% score, CI excludes 50%,
-  +9.7 discs average margin. That is the strength claim.
+* Learned **evaluation** beats the baseline: 66.2% score, CI excludes 50%,
+  +14.3 discs average margin. That is the strength claim.
 * Learned **ordering** cuts nodes to depth 8 to **31%** of the classic
   heuristic's — the same strength for ~2.6x less search (928k vs 2,436k nodes
   per game). Against an equal-cost hand-tuned ordering over the same features
@@ -95,6 +95,32 @@ pipeline never saw, so a result that only exists on the published benchmark
 fails the check. `tests/test_strategy.py` guards the logic (a broken claim must
 fail, an out-of-sample failure must be named as one) and asserts the shipped
 results still pass.
+
+---
+
+## Tuning (is a better score available?)
+
+`python scripts/tune.py` screens evaluation variants with 600 games at depth 4
+on a seed the pipeline never uses, then confirms the best two with 400 games at
+depth 6 on a second fresh seed. A candidate is called better only when it beats
+the current model by more than **2 combined standard errors**.
+
+Measured on this machine (screen seed 7777, confirmation seed 8888):
+
+| candidate | depth-4 screen | depth-6 confirmation | verdict |
+|---|---|---|---|
+| prior x1 (the previous default) | 57.9% | 59.4% ±1.6% | baseline |
+| **prior x0.5 (adopted)** | **66.0%** | **66.5% ±1.5%** | **+7.1 ±2.2 points** |
+| prior x2 | 52.8% | - | dropped at screening |
+| prior x4 | 54.5% | - | dropped at screening |
+| win/loss/draw target | 50.2% | - | dropped at screening |
+| drop the first 8 empties | 59.9% | - | dropped at screening |
+| prior x2 + win target | 45.4% | - | dropped at screening |
+
+Two things came out of it. The anchor was twice too strong: halving `EVAL_PRIOR`
+is worth **+7.1 points** of match score, and the regenerated results above use
+that value. And training on the bare result instead of the margin loses ~9
+points — the margin carries signal the win/loss label throws away.
 
 ---
 
@@ -216,8 +242,10 @@ feature — against features the search already exploits, ending with a
 mobility:corner ratio of 1:49 instead of the healthy ~1:19. Anchoring the
 three core weights and letting the data learn only the corrections (per-feature
 prior strength `EVAL_PRIOR` in `othello/train.py`) fixes this: the fit moves the
-corner:mobility ratio to ~1:23, adds a small quadratic mobility term, and wins
-60.1% against the baseline. `tests/test_pipeline.py` fails if that regresses.
+corner:mobility ratio to ~1:28, adds a small quadratic mobility term, and wins
+66.2% against the baseline. `tests/test_pipeline.py` fails if that regresses.
+The prior itself is a tuned hyperparameter, not a fixed truth: `scripts/tune.py`
+found the first published value was twice too strong (see "Tuning" below).
 (The 17% / 1:49 figures are development measurements from the free fit; the
 pipeline no longer trains one, so they are not reproducible from this repo.)
 
@@ -260,6 +288,7 @@ othello/strategy.py       pass/fail criteria, Markdown scorecard, HTML dashboard
 scripts/strategy_check.py re-measures on unseen positions/games, exit code 0/1
 othello/pyref.py          independent pure-Python rules/eval/search (verification)
 scripts/run_pipeline.py   the experiment described above (writes the scorecard too)
+scripts/tune.py           two-stage evaluation tuning, 2-SE acceptance rule
 tests/verify.py           perft, movegen, feature and search cross-checks
 tests/test_pipeline.py    end-to-end regression (loadable weights, eval ≥ baseline)
 othello_colab.ipynb       CPU-only Colab walkthrough

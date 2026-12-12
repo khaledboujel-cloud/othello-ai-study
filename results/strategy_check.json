@@ -5,8 +5,8 @@
   {
    "key": "strength",
    "title": "Learned evaluation is stronger",
-   "detail": "237W 156L 7D (60.1% +-1.6%, 95% CI [57%, 63%], avg diff +9.7)",
-   "value": "60.1%",
+   "detail": "260W 130L 10D (66.2% +-1.5%, 95% CI [63%, 69%], avg diff +14.3)",
+   "value": "66.2%",
    "threshold": ">= 55% and CI low > 50%",
    "passed": true,
    "core": true
@@ -50,8 +50,8 @@
   {
    "key": "live_strength",
    "title": "Strength advantage holds on fresh games",
-   "detail": "98W 60L 2D over 160 games, seed 4242, depth 4",
-   "value": "61.9%",
+   "detail": "94W 59L 7D over 160 games, seed 4242, depth 4",
+   "value": "60.9%",
    "threshold": ">= 55%",
    "passed": true,
    "core": true
@@ -70,13 +70,13 @@
   },
   "match": {
    "games": 160,
-   "wins": 98,
-   "losses": 60,
-   "draws": 2,
-   "score_rate": 0.61875,
+   "wins": 94,
+   "losses": 59,
+   "draws": 7,
+   "score_rate": 0.609375,
    "ci": [
-    0.569970613824844,
-    0.667529386175156
+    0.5579126967835314,
+    0.6608373032164686
    ],
    "depth": 4
   }
@@ -89,7 +89,7 @@
   "match_games": 400,
   "match_depth": 6,
   "workers": 20,
-  "total_seconds": 329.2
+  "total_seconds": 383.4
  },
- "generated": "2026-12-12 22:02"
+ "generated": "2026-12-12 23:06"
 }
