@@ -276,9 +276,15 @@ def _group_pad(X, v, g, b):
 
 def train_order(path: str | Path, e: Engine | None = None, epochs: int = 400,
                 lr: float = 0.05, lam: float = 1e-4, tau: float = 100.0,
+                prior_w: np.ndarray | None = None, prior: float = 0.0,
                 verbose: bool = True) -> tuple[np.ndarray, dict]:
     """ListNet: learn a scoring function whose softmax matches the softmax of the
-    exact depth-d values of the moves."""
+    exact depth-d values of the moves.
+
+    `prior_w` (raw engine scale) + `prior` start the fit at those weights and
+    pull it back, so the data only learns corrections -- the same trick that
+    makes the anchored evaluation work.  Without it the fit starts at zero.
+    """
     e = e or Engine()
     X, v, g, b = read_ord_data(path)
     Xp, Vp, M, bg = _group_pad(X, v, g, b)
@@ -289,7 +295,20 @@ def train_order(path: str | Path, e: Engine | None = None, epochs: int = 400,
     Xs = (Xp - mu) / sd
 
     d = X.shape[1]
-    W = np.zeros((e.or_buckets, d))
+    anchor = None
+    prior_str = None
+    if prior_w is not None:
+        pw = np.asarray(prior_w, dtype=float)
+        anchor = pw * sd if pw.ndim == 2 else pw * sd          # raw -> standardised
+        prior_str = np.asarray(prior, dtype=float) / (sd * sd)
+        if prior_str.ndim == 0:
+            prior_str = np.full(d, float(prior_str))
+        W = (anchor.copy() if anchor.ndim == 2
+             else np.repeat(anchor[None, :], e.or_buckets, axis=0))
+        anchor_b = W.copy()
+    else:
+        W = np.zeros((e.or_buckets, d))
+        anchor_b = None
     m_adam = np.zeros_like(W)
     v_adam = np.zeros_like(W)
     b1, b2, eps = 0.9, 0.999, 1e-8
@@ -313,6 +332,8 @@ def train_order(path: str | Path, e: Engine | None = None, epochs: int = 400,
                 continue
             grad[bk] = np.einsum("gmd,gm->d", Xs[sel], G[sel]) / int(sel.sum())
             grad[bk] += 2 * lam * W[bk]
+            if anchor_b is not None:
+                grad[bk] += 2 * prior_str * (W[bk] - anchor_b[bk])
 
         m_adam = b1 * m_adam + (1 - b1) * grad
         v_adam = b2 * v_adam + (1 - b2) * grad * grad

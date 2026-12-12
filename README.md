@@ -29,10 +29,10 @@ plies.
 
 | match (new vs. reference) | W/L/D | score ± SE | 95% CI | nodes/game (ref / new) |
 |---|---|---|---|---|
-| learned ordering vs baseline | 183 / 207 / 10 | 47.0% ±1.8% | [43%, 51%] | 2,284k / 972k |
+| learned ordering vs baseline | 184 / 209 / 7 | 46.9% ±1.8% | [43%, 50%] | 2,436k / 928k |
 | **learned evaluation vs baseline** | 237 / 156 / 7 | **60.1% ±1.6%** | **[57%, 63%]** | 2,769k / 2,377k |
-| both learned vs baseline | 215 / 172 / 13 | 55.4% ±1.7% | [52%, 59%] | 2,337k / 936k |
-| learned vs hand-picked weights | 324 / 66 / 10 | 82.2% ±1.2% | [80%, 85%] | 1,165k / 859k |
+| both learned vs baseline | 226 / 165 / 9 | 57.6% ±1.7% | [54%, 61%] | 2,539k / 960k |
+| learned vs hand-picked weights | 330 / 67 / 3 | 82.9% ±1.1% | [81%, 85%] | 1,157k / 938k |
 
 Search efficiency, 40 midgame positions, fixed depth, transposition table
 cleared per position (node counts are hardware independent):
@@ -40,24 +40,25 @@ cleared per position (node counts are hardware independent):
 | depth | ordering | nodes | vs classic | vs hand-tuned | wall time |
 |---|---|---|---|---|---|
 | 6 | classic (cheap) | 714,374 | 1.00x | 2.54x | 0.16 s |
-| 6 | hand-built linear | 280,946 | 0.39x | 1.00x | 0.12 s |
-| 6 | **learned** | 318,625 | **0.45x** | 1.13x | 0.13 s |
+| 6 | hand-built linear | 280,946 | 0.39x | 1.00x | 0.13 s |
+| 6 | **learned** | 277,480 | **0.39x** | 0.99x | 0.12 s |
 | 8 | classic (cheap) | 9,002,658 | 1.00x | 3.21x | 2.19 s |
-| 8 | hand-built linear | 2,807,454 | 0.31x | 1.00x | 1.37 s |
-| 8 | **learned** | 3,459,869 | **0.38x** | 1.23x | 1.62 s |
+| 8 | hand-built linear | 2,807,454 | 0.31x | 1.00x | 1.36 s |
+| 8 | **learned** | 2,795,539 | **0.31x** | 1.00x | 1.35 s |
 
 **What is and is not proven**
 
 * Learned **evaluation** beats the baseline: 60.1% score, CI excludes 50%,
   +9.7 discs average margin. That is the strength claim.
-* Learned **ordering** cuts nodes to depth 8 to **38%** of the classic
-  heuristic's — the same strength for ~2.3x less search (972k vs 2,284k nodes
-  per game). It does **not** beat an equal-cost hand-tuned ordering: it uses
-  23% *more* nodes than that model and ranks the exact best move first slightly
-  less often (35.7% vs 37.2% top-1). The honest summary is "learned in one pass,
-  within ~25% of hand-tuning on node count, far better than the cheap
-  heuristic".
-* Ordering does not change playing strength at a fixed depth (47.0% vs the
+* Learned **ordering** cuts nodes to depth 8 to **31%** of the classic
+  heuristic's — the same strength for ~2.6x less search (928k vs 2,436k nodes
+  per game). Against an equal-cost hand-tuned ordering over the same features
+  it is **level**: 2,795,539 vs 2,807,454 nodes at depth 8, and 37.0% vs 37.2%
+  top-1. On three independent 40-position benchmark sets the difference stays
+  under 1.2% and flips sign, so the honest statement is "the same search cost",
+  not "better". That is only true because the fit is **anchored** to the hand
+  weights (see below): a free ListNet fit costs 23% more nodes.
+* Ordering does not change playing strength at a fixed depth (46.9% vs the
   baseline, i.e. 50% within 2 SE). It only changes how much work it takes to
   get there.
 * The last match row compares against *hand-picked* weights over the same
@@ -72,7 +73,9 @@ cleared per position (node counts are hardware independent):
 * A C compiler: `gcc`, `cc` or `clang` (GCC/MinGW/MSVC-clang all fine).
   On Debian/Ubuntu: `apt install build-essential`.
 
-No GPU, no network access, no dataset downloads.
+No GPU, no network access, no dataset downloads. A GPU would not speed this up
+anyway: on the published run 87% of the wall time is the C engine playing
+matches, 4% is self-play data and 5% is fitting two 12-number linear models.
 
 > **Windows note:** if `python` opens the Microsoft Store instead of running a
 > real interpreter, use `py -3` wherever the commands below say `python`.
@@ -134,7 +137,7 @@ produce the same data and the same weights.
 | 1 | self-play 4000 games at depth 4 → ~240k positions labelled with the final margin |
 | 2 | fit the evaluation: logistic regression, per phase bucket, **anchored to the classic weights** (see below) |
 | 3 | self-play → 8000 positions where every legal move is labelled with its exact depth-4 search value |
-| 4 | fit the ordering: ListNet (temperature softmax) on those move rankings |
+| 4 | fit the ordering: ListNet (temperature softmax) on those move rankings, **anchored to the hand-built weights** |
 | 5 | held-out quality: top-1 move agreement, mean rank of the true best move, Spearman of each evaluation vs the final margin |
 | 6 | depth-6/8 node + wall-clock benchmarks for three orderings; depth-6 matches with confidence intervals |
 
@@ -164,6 +167,16 @@ the identical feature set. Mode 1 and mode 2 execute the same instructions and
 touch the same features, so node counts and node rates are directly comparable
 — that is what makes "learned vs hand-tuned" a fair experiment.
 
+**Both fits are anchored, and that is what makes them competitive.** The
+evaluation is pinned to the classic heuristic (below). The ordering has the
+same failure mode in the opposite direction: a free ListNet fit learns a
+ranking that costs 23% **more** nodes than the hand-tuned model, even though it
+is trained on exact search values. Starting the same fit from the hand-built
+weights and letting the data learn corrections removes that gap — the learned
+weights still end up 33% away from the hand ones in norm, yet the search cost
+is identical (2.796M vs 2.807M nodes at depth 8). `--ord-anchor 0` disables the
+anchor and reproduces the free fit.
+
 **Why the evaluation is regularised towards the classic heuristic.** A free
 logistic fit on game outcomes predicts the winner well but plays *badly*
 (≈17% against the baseline): it trades mobility — the strongest Othello
@@ -192,6 +205,8 @@ pipeline no longer trains one, so they are not reproducible from this repo.)
 * All seeds are fixed in `scripts/run_pipeline.py`; the defaults are the
   published configuration, so the bare documented command reproduces the
   tables above.
+* The ordering fit is anchored by default (`--ord-anchor 0.05`); `--ord-anchor 0`
+  reproduces the free-fit numbers quoted in the limitations.
 * The only hardware-dependent quantity is wall-clock time; node counts are not.
 * Match results are reported with a standard error and a 95% confidence
   interval. This host is CPU-quota limited (~1.2 effective cores regardless of
@@ -221,9 +236,14 @@ othello_colab.ipynb       CPU-only Colab walkthrough
 * The learned evaluation wins clearly but is *close to* the classic heuristic
   it is anchored to — this is a refinement of a known-good shape, not a
   from-scratch rediscovery, and the prior strength is a tuned hyperparameter.
-* The learned ordering does not beat careful hand-tuning; it is close to it
-  (~13% more nodes at depth 6, ~23% at depth 8) and beats the cheap heuristic
-  by a wide margin.
+* The learned ordering does not beat careful hand-tuning; it matches it (level
+  within measurement error at depths 6 and 8) and beats the cheap heuristic by
+  a wide margin — but only with the anchor. Without it the free fit needs ~23%
+  more nodes, which is the more interesting failure: exact depth-4 labels do
+  not rediscover good ordering weights from scratch.
+* More data did not buy better ordering weights: tripling the ordering set
+  (8000 → 24000 positions) left depth-8 nodes at 3.46M → 3.48M, i.e. inside the
+  noise. The label depth and the anchor matter more than volume here.
 * Training data comes from depth-4 self-play, so the evaluation never sees the
   tactics of deeper search. Distilling a deeper teacher is the obvious next
   step.

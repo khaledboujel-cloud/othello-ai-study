@@ -108,6 +108,12 @@ def main() -> int:
     ap.add_argument("--match-depth", type=int, default=6)
     ap.add_argument("--bench-positions", type=int, default=40)
     ap.add_argument("--workers", type=int, default=0)
+    # Anchor the ordering fit on the hand-built weights and let the data learn
+    # corrections, the same idea that makes the evaluation work.  Without it the
+    # learned ordering uses ~23% more nodes than the hand-tuned model; with it
+    # the two are within ~1% (measured on three independent position sets).
+    ap.add_argument("--ord-anchor", type=float, default=0.05,
+                    help="pull of the ordering fit towards the hand-built weights (0 = free fit)")
     ap.add_argument("--reuse", action="store_true", help="reuse generated data files")
     ap.add_argument("--skip-verify", action="store_true")
     args = ap.parse_args()
@@ -179,16 +185,21 @@ def main() -> int:
 
     # ---------------------------------------------------------- ord model --
     stage("4/6 learn the move-ordering heuristic")
-    t = time.time()
-    or_w, or_stats = train.train_order(ord_path, e)
-    train.save_weights(RES / "ord_weights.json", order=or_w,
-                       meta={"stats": or_stats, "config": args.__dict__})
-    log(f"trained in {time.time()-t:.1f}s -> results/ord_weights.json")
-    log("  weights (midgame bucket): " + ", ".join(
-        f"{k}={v:+.1f}" for k, v in zip(train.OR_NAMES, or_w[1])))
-
     hand_or = e.get_ord_weights(mode=2)
     hand_ev = e.get_eval_weights(mode=2)
+    t = time.time()
+    or_w, or_stats = train.train_order(
+        ord_path, e,
+        prior_w=hand_or if args.ord_anchor > 0 else None,
+        prior=args.ord_anchor)
+    or_stats["anchor"] = args.ord_anchor
+    train.save_weights(RES / "ord_weights.json", order=or_w,
+                       meta={"stats": or_stats, "config": args.__dict__})
+    log(f"trained in {time.time()-t:.1f}s -> results/ord_weights.json"
+        + (f" (anchored to the hand-built weights, prior {args.ord_anchor})"
+           if args.ord_anchor > 0 else " (free fit)"))
+    log("  weights (midgame bucket): " + ", ".join(
+        f"{k}={v:+.1f}" for k, v in zip(train.OR_NAMES, or_w[1])))
 
     # ------------------------------------------------ ranking quality -----
     stage("5/6 quality of the learned models on held-out data")

@@ -24,6 +24,7 @@
    "match_depth": 6,
    "bench_positions": 40,
    "workers": 0,
+   "ord_anchor": 0.05,
    "reuse": false,
    "skip_verify": false
   }
