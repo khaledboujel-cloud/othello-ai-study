@@ -105,17 +105,19 @@ on a seed the pipeline never uses, then confirms the best two with 400 games at
 depth 6 on a second fresh seed. A candidate is called better only when it beats
 the current model by more than **2 combined standard errors**.
 
-Measured on this machine (screen seed 7777, confirmation seed 8888):
+Multipliers below are relative to the **current** `EVAL_PRIOR`; `x2` is the value
+that was the default before this tuning round. Measured on this machine (screen
+seed 7777, confirmation seed 8888):
 
 | candidate | depth-4 screen | depth-6 confirmation | verdict |
 |---|---|---|---|
-| prior x1 (the previous default) | 57.9% | 59.4% ±1.6% | baseline |
-| **prior x0.5 (adopted)** | **66.0%** | **66.5% ±1.5%** | **+7.1 ±2.2 points** |
-| prior x2 | 52.8% | - | dropped at screening |
-| prior x4 | 54.5% | - | dropped at screening |
+| prior x2 (the previous default) | 57.9% | 59.4% ±1.6% | baseline |
+| **prior x1 (current default)** | **66.0%** | **66.5% ±1.5%** | **+7.1 ±2.2 points** |
+| prior x4 | 52.8% | - | dropped at screening |
+| prior x8 | 54.5% | - | dropped at screening |
 | win/loss/draw target | 50.2% | - | dropped at screening |
 | drop the first 8 empties | 59.9% | - | dropped at screening |
-| prior x2 + win target | 45.4% | - | dropped at screening |
+| prior x4 + win target | 45.4% | - | dropped at screening |
 
 Two things came out of it. The anchor was twice too strong: halving `EVAL_PRIOR`
 is worth **+7.1 points** of match score, and the regenerated results above use

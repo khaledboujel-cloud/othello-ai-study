@@ -48,9 +48,10 @@ def candidates() -> list[dict]:
         dict(name="prior x0.5", kwargs=dict(prior=prior * 0.5)),
         dict(name="prior x2", kwargs=dict(prior=prior * 2.0)),
         dict(name="prior x4", kwargs=dict(prior=prior * 4.0)),
+        dict(name="prior x8", kwargs=dict(prior=prior * 8.0)),
         dict(name="win target", kwargs=dict(target="win")),
         dict(name="drop first 8 empties", kwargs=dict(min_empties=8)),
-        dict(name="prior x2 + win", kwargs=dict(prior=prior * 2.0, target="win")),
+        dict(name="prior x4 + win", kwargs=dict(prior=prior * 4.0, target="win")),
     ]
 
 
@@ -81,6 +82,8 @@ def main() -> int:
     ap.add_argument("--full-depth", type=int, default=6)
     ap.add_argument("--top", type=int, default=2, help="candidates promoted to stage 2")
     ap.add_argument("--no-full", action="store_true")
+    ap.add_argument("--out", type=Path, default=RES,
+                    help="directory for tuning.md/tuning.json")
     args = ap.parse_args()
 
     if not DATA.exists():
@@ -99,8 +102,9 @@ def main() -> int:
         t = time.time()
         w = fit(e, cand["kwargs"])
         r = play(e, w, args.screen_games, args.screen_depth, SCREEN_SEED)
-        rows.append(dict(cand, screen=r, screen_seconds=round(time.time() - t, 1),
-                         weights=None))
+        # keep only JSON-safe fields: the kwargs may hold numpy arrays
+        rows.append(dict(name=cand["name"], screen=r,
+                         screen_seconds=round(time.time() - t, 1), weights=None))
         print(f"  {i}/{len(candidates())} {cand['name']:24s} "
               f"{r['score']:6.1%} +-{r['se']:.1%}  "
               f"[{r['ci'][0]:.0%},{r['ci'][1]:.0%}]  ({time.time() - t:.0f}s)",
@@ -150,13 +154,15 @@ def main() -> int:
                   else "NO CANDIDATE BEATS THE CURRENT MODEL BEYOND NOISE"))
     print(f"total {time.time() - t_start:.0f}s")
 
-    out = dict(screen_seed=SCREEN_SEED, full_seed=FULL_SEED, args=vars(args),
+    out = dict(screen_seed=SCREEN_SEED, full_seed=FULL_SEED,
+               args={k: (str(v) if isinstance(v, Path) else v)
+                     for k, v in vars(args).items()},
                baseline=baseline.get("name"), best=best["name"],
                improved=bool(winners), rows=rows, promoted=promoted)
-    RES.mkdir(exist_ok=True)
-    (RES / "tuning.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    (RES / "tuning.md").write_text(render(out), encoding="utf-8")
-    print(f"wrote {RES / 'tuning.md'}")
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "tuning.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (args.out / "tuning.md").write_text(render(out), encoding="utf-8")
+    print(f"wrote {args.out / 'tuning.md'}")
     return 0
 
 
