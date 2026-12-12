@@ -74,8 +74,8 @@ cleared per position (node counts are hardware independent):
   On Debian/Ubuntu: `apt install build-essential`.
 
 No GPU, no network access, no dataset downloads. A GPU would not speed this up
-anyway: on the published run 87% of the wall time is the C engine playing
-matches, 4% is self-play data and 5% is fitting two 12-number linear models.
+anyway: on the published run (329 s) 290 s is the C engine playing matches,
+14 s is self-play data and 16 s is fitting two 12-number linear models.
 
 > **Windows note:** if `python` opens the Microsoft Store instead of running a
 > real interpreter, use `py -3` wherever the commands below say `python`.
