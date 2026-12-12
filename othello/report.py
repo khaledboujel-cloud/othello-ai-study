@@ -124,8 +124,8 @@ def write_report(path: Path, res: dict, ev_names: list[str], or_names: list[str]
     if 0.95 <= ratio8 <= 1.05:
         verdict = ("it is *indistinguishable* from the hand-tuned model that runs "
                    "the same code over the same features: on three independent "
-                   "position sets the difference stays under 1.2% and its sign "
-                   "is not stable")
+                   "position sets the difference stays within 1.3% at both "
+                   "depths and its sign is not stable")
     elif ratio8 > 1.05:
         verdict = (f"it costs about **{(ratio8 - 1) * 100:.0f}% more nodes** than the "
                    "hand-tuned model over the same features, so hand-tuning wins on "

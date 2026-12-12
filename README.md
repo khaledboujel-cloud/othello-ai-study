@@ -55,7 +55,7 @@ cleared per position (node counts are hardware independent):
   per game). Against an equal-cost hand-tuned ordering over the same features
   it is **level**: 2,795,539 vs 2,807,454 nodes at depth 8, and 37.0% vs 37.2%
   top-1. On three independent 40-position benchmark sets the difference stays
-  under 1.2% and flips sign, so the honest statement is "the same search cost",
+  within 1.3% at both depths and flips sign, so the honest statement is "the same search cost",
   not "better". That is only true because the fit is **anchored** to the hand
   weights (see below): a free ListNet fit costs 23% more nodes.
 * Ordering does not change playing strength at a fixed depth (46.9% vs the
