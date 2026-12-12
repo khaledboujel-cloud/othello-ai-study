@@ -1,0 +1,3 @@
+# Everything else is the Python standard library plus a C compiler for the
+# engine (gcc/cc/clang).  No GPU, no downloads, no pretrained models.
+numpy>=1.24
