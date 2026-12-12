@@ -67,6 +67,37 @@ cleared per position (node counts are hardware independent):
 
 ---
 
+## Does it work? (`strategy_check`)
+
+The numbers above are evidence; this turns them into a **verdict** with fixed
+thresholds, so a regression cannot hide in a table:
+
+```bash
+python scripts/strategy_check.py            # stored results + fresh evidence (~25 s)
+python scripts/strategy_check.py --no-live  # only results/results.json (~0 s)
+```
+
+It writes `results/strategy_check.md`, `results/strategy_check.json` and
+`results/dashboard.html` (a standalone page, no server), prints a scorecard and
+exits **0 only if every criterion passes** — CI can gate on it.
+
+| criterion | threshold |
+|---|---|
+| Learned evaluation is stronger | score >= 55% and 95% CI low > 50% |
+| Learned ordering saves search | learned <= 40% of classic nodes at depth 8 |
+| Learned ordering matches hand-tuning | learned <= 105% of hand-tuned nodes at depth 8 |
+| Ordering does not change strength | \|score - 50%\| <= 2 SE |
+| Ordering advantage holds on fresh positions | same node thresholds on a seed never used for training or the benchmark |
+| Strength advantage holds on fresh games | >= 55% on 160 games with a fresh seed |
+
+The live rows are the point: they re-measure on positions and games the
+pipeline never saw, so a result that only exists on the published benchmark
+fails the check. `tests/test_strategy.py` guards the logic (a broken claim must
+fail, an out-of-sample failure must be named as one) and asserts the shipped
+results still pass.
+
+---
+
 ## Requirements
 
 * Python 3.9+ and `numpy` (`pip install -r requirements.txt`)
@@ -93,6 +124,7 @@ pip install -r requirements.txt
 python build.py                 # compile src/engine.c -> lib/othello.{dll,so}
 python tests/verify.py          # correctness: perft + independent cross-check
 python tests/test_pipeline.py   # end-to-end regression (~15 s)
+python tests/test_strategy.py   # scorecard logic + shipped claims (<1 s)
 
 python scripts/run_pipeline.py  # the published experiment (~5 min, see below)
 ```
@@ -224,8 +256,10 @@ othello/arena.py          parallel self-play + matches (fixed 64-chunk, worker-
                           independent sharding), node benchmarks
 othello/train.py          logistic + ListNet trainers, metrics, weight I/O
 othello/report.py         renders results/report.md
+othello/strategy.py       pass/fail criteria, Markdown scorecard, HTML dashboard
+scripts/strategy_check.py re-measures on unseen positions/games, exit code 0/1
 othello/pyref.py          independent pure-Python rules/eval/search (verification)
-scripts/run_pipeline.py   the experiment described above
+scripts/run_pipeline.py   the experiment described above (writes the scorecard too)
 tests/verify.py           perft, movegen, feature and search cross-checks
 tests/test_pipeline.py    end-to-end regression (loadable weights, eval ≥ baseline)
 othello_colab.ipynb       CPU-only Colab walkthrough

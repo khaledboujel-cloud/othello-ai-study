@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy check — STRATEGY WORKS</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         margin: 0; padding: 32px; background: #0d1117; color: #e6edf3; }
+  main { max-width: 880px; margin: 0 auto; }
+  .verdict { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+  .verdict h1 { font-size: 30px; margin: 0; letter-spacing: .4px; color: #2ea043; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #2ea043;
+          box-shadow: 0 0 18px #2ea043; }
+  .sub { color: #8b949e; margin: 6px 0 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .check { border: 1px solid #30363d; border-radius: 12px; padding: 16px 16px 6px;
+            background: #161b22; }
+  .check header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .check h2 { font-size: 15px; margin: 0 0 8px; }
+  .state { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+            border: 1px solid; letter-spacing: .6px; }
+  .detail { color: #8b949e; font-size: 13px; margin: 0 0 12px; }
+  dl { display: flex; gap: 24px; margin: 0 0 12px; }
+  dt { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #8b949e; }
+  dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .panel { border: 1px solid #30363d; border-radius: 12px; background: #161b22;
+            padding: 16px; margin-top: 18px; }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px;
+               color: #8b949e; margin: 0 0 12px; }
+  .bar-row { display: grid; grid-template-columns: 90px 1fr 96px; align-items: center;
+              gap: 12px; margin: 6px 0; }
+  .bar-label { color: #8b949e; font-size: 13px; }
+  .bar { width: 100%; height: 18px; }
+  .bar-value { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .note { color: #8b949e; font-size: 12px; margin-top: 14px; }
+  footer { color: #6e7681; font-size: 12px; margin-top: 26px; border-top: 1px solid #21262d;
+            padding-top: 14px; }
+  code { background: #21262d; padding: 1px 5px; border-radius: 4px; }
+</style></head>
+<body><main>
+  <div class="verdict"><span class="dot"></span><h1>STRATEGY WORKS</h1></div>
+  <p class="sub">6/6 criteria passed · configuration:
+     4000 eval games · 8000 ordering positions ·
+     400 matches/pairing at depth 6 · generated 2026-12-12 22:02</p>
+  <div class="grid">
+        <article class="check">
+          <header>
+            <h2>Learned evaluation is stronger</h2>
+            <span class="state" style="background:#2ea04322;color:#2ea043;border-color:#2ea04355">PASS</span>
+          </header>
+          <p class="detail">237W 156L 7D (60.1% +-1.6%, 95% CI [57%, 63%], avg diff +9.7)</p>
+          <dl>
+            <div><dt>measured</dt><dd style="color:#2ea043">60.1%</dd></div>
+            <div><dt>threshold</dt><dd>&gt;= 55% and CI low &gt; 50%</dd></div>
+          </dl>
+        </article>
+        <article class="check">
+          <header>
+            <h2>Learned ordering saves search vs the cheap baseline</h2>
+            <span class="state" style="background:#2ea04322;color:#2ea043;border-color:#2ea04355">PASS</span>
+          </header>
+          <p class="detail">2,795,539 vs 9,002,658 nodes at depth 8</p>
+          <dl>
+            <div><dt>measured</dt><dd style="color:#2ea043">0.31x</dd></div>
+            <div><dt>threshold</dt><dd>&lt;= 0.40x</dd></div>
+          </dl>
+        </article>
+        <article class="check">
+          <header>
+            <h2>Learned ordering matches hand-tuning</h2>
+            <span class="state" style="background:#2ea04322;color:#2ea043;border-color:#2ea04355">PASS</span>
+          </header>
+          <p class="detail">2,795,539 vs 2,807,454 nodes at depth 8</p>
+          <dl>
+            <div><dt>measured</dt><dd style="color:#2ea043">1.00x</dd></div>
+            <div><dt>threshold</dt><dd>&lt;= 1.05x</dd></div>
+          </dl>
+        </article>
+        <article class="check">
+          <header>
+            <h2>Ordering does not change playing strength</h2>
+            <span class="state" style="background:#2ea04322;color:#2ea043;border-color:#2ea04355">PASS</span>
+          </header>
+          <p class="detail">46.9% +-1.8% vs the baseline at fixed depth (50% expected)</p>
+          <dl>
+            <div><dt>measured</dt><dd style="color:#2ea043">46.9%</dd></div>
+            <div><dt>threshold</dt><dd>|score - 50%| &lt;= 2 SE</dd></div>
+          </dl>
+        </article>
+        <article class="check">
+          <header>
+            <h2>Ordering advantage holds on fresh positions</h2>
+            <span class="state" style="background:#2ea04322;color:#2ea043;border-color:#2ea04355">PASS</span>
+          </header>
+          <p class="detail">seed 4242, 40 positions never used for training or the published benchmark: learned 2,565,386 nodes at depth 8</p>
+          <dl>
+            <div><dt>measured</dt><dd style="color:#2ea043">0.33x classic / 1.01x hand</dd></div>
+            <div><dt>threshold</dt><dd>&lt;= 0.40x classic and &lt;= 1.05x hand</dd></div>
+          </dl>
+        </article>
+        <article class="check">
+          <header>
+            <h2>Strength advantage holds on fresh games</h2>
+            <span class="state" style="background:#2ea04322;color:#2ea043;border-color:#2ea04355">PASS</span>
+          </header>
+          <p class="detail">98W 60L 2D over 160 games, seed 4242, depth 4</p>
+          <dl>
+            <div><dt>measured</dt><dd style="color:#2ea043">61.9%</dd></div>
+            <div><dt>threshold</dt><dd>&gt;= 55%</dd></div>
+          </dl>
+        </article></div>
+  <section class="panel"><h2>Nodes, fresh positions (depth 8)</h2>
+            <div class="bar-row">
+              <span class="bar-label">classic</span>
+              <svg viewBox="0 0 360 18" preserveAspectRatio="none" class="bar"><rect x="0" y="0" width="360" height="18" rx="4" fill="#8b949e"></rect></svg>
+              <span class="bar-value">7,743,524</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">hand-tuned</span>
+              <svg viewBox="0 0 360 18" preserveAspectRatio="none" class="bar"><rect x="0" y="0" width="119" height="18" rx="4" fill="#58a6ff"></rect></svg>
+              <span class="bar-value">2,550,304</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">learned</span>
+              <svg viewBox="0 0 360 18" preserveAspectRatio="none" class="bar"><rect x="0" y="0" width="119" height="18" rx="4" fill="#2ea043"></rect></svg>
+              <span class="bar-value">2,565,386</span>
+            </div></section>
+  <p class='note'>Live evidence: seed 4242, 40 positions, 160 fresh games.</p>
+  <footer>
+    Thresholds live in <code>othello/strategy.py</code>. The live checks use
+    positions and match seeds that were never used for training or for the
+    published benchmark, so an advantage that only exists on the published
+    positions fails here. Reproduce with
+    <code>python scripts/strategy_check.py</code>.
+  </footer>
+</main></body></html>

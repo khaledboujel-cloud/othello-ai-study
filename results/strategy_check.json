@@ -1,0 +1,95 @@
+{
+ "verdict": "STRATEGY WORKS",
+ "tone": "ok",
+ "checks": [
+  {
+   "key": "strength",
+   "title": "Learned evaluation is stronger",
+   "detail": "237W 156L 7D (60.1% +-1.6%, 95% CI [57%, 63%], avg diff +9.7)",
+   "value": "60.1%",
+   "threshold": ">= 55% and CI low > 50%",
+   "passed": true,
+   "core": true
+  },
+  {
+   "key": "efficiency",
+   "title": "Learned ordering saves search vs the cheap baseline",
+   "detail": "2,795,539 vs 9,002,658 nodes at depth 8",
+   "value": "0.31x",
+   "threshold": "<= 0.40x",
+   "passed": true,
+   "core": true
+  },
+  {
+   "key": "parity",
+   "title": "Learned ordering matches hand-tuning",
+   "detail": "2,795,539 vs 2,807,454 nodes at depth 8",
+   "value": "1.00x",
+   "threshold": "<= 1.05x",
+   "passed": true,
+   "core": true
+  },
+  {
+   "key": "honesty",
+   "title": "Ordering does not change playing strength",
+   "detail": "46.9% +-1.8% vs the baseline at fixed depth (50% expected)",
+   "value": "46.9%",
+   "threshold": "|score - 50%| <= 2 SE",
+   "passed": true,
+   "core": true
+  },
+  {
+   "key": "live_nodes",
+   "title": "Ordering advantage holds on fresh positions",
+   "detail": "seed 4242, 40 positions never used for training or the published benchmark: learned 2,565,386 nodes at depth 8",
+   "value": "0.33x classic / 1.01x hand",
+   "threshold": "<= 0.40x classic and <= 1.05x hand",
+   "passed": true,
+   "core": true
+  },
+  {
+   "key": "live_strength",
+   "title": "Strength advantage holds on fresh games",
+   "detail": "98W 60L 2D over 160 games, seed 4242, depth 4",
+   "value": "61.9%",
+   "threshold": ">= 55%",
+   "passed": true,
+   "core": true
+  }
+ ],
+ "passed": 6,
+ "total": 6,
+ "live": {
+  "seed": 4242,
+  "positions": 40,
+  "depth": 8,
+  "nodes": {
+   "classic": 7743524,
+   "hand": 2550304,
+   "learned": 2565386
+  },
+  "match": {
+   "games": 160,
+   "wins": 98,
+   "losses": 60,
+   "draws": 2,
+   "score_rate": 0.61875,
+   "ci": [
+    0.569970613824844,
+    0.667529386175156
+   ],
+   "depth": 4
+  }
+ },
+ "meta": {
+  "games": 4000,
+  "eval_depth": 4,
+  "ord_positions": 8000,
+  "label_depth": 4,
+  "match_games": 400,
+  "match_depth": 6,
+  "workers": 20,
+  "total_seconds": 329.2
+ },
+ "generated": "2026-12-12 22:02"
+}

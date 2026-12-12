@@ -302,9 +302,18 @@ def main() -> int:
     from othello.report import write_report
     write_report(RES / "report.md", results, train.EV_NAMES, train.OR_NAMES)
 
+    # A verdict, not just numbers: the same criteria CI gates on, evaluated on
+    # this run.  scripts/strategy_check.py additionally re-measures on unseen
+    # positions and a fresh match seed.
+    from othello import strategy
+    card = strategy.evaluate(results)
+    strategy.write_outputs(RES, card)
+
     log("")
     log(f"done in {time.time()-t_start:.0f}s")
     log(f"report: {RES / 'report.md'}")
+    log(f"strategy: {card['verdict']} ({card['passed']}/{card['total']} criteria)"
+        f" -> {RES / 'dashboard.html'}")
     return 0
 
 
