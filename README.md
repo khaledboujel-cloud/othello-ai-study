@@ -1,5 +1,8 @@
 # Othello: a learned branching heuristic and a learned evaluation
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuiehz90-design/othello-ai/blob/main/othello_colab.ipynb)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://github.com/zuiehz90-design/othello-ai)
+
 A complete, CPU-only study of two questions:
 
 1. Can a **move-ordering (branching) heuristic learned from data** make
@@ -79,6 +82,9 @@ No GPU, no network access, no dataset downloads.
 ## Quick start
 
 ```bash
+git clone https://github.com/zuiehz90-design/othello-ai.git
+cd othello-ai
+
 pip install -r requirements.txt
 
 python build.py                 # compile src/engine.c -> lib/othello.{dll,so}
@@ -108,11 +114,17 @@ Useful flags: `--games`, `--eval-depth`, `--ord-positions`, `--label-depth`,
 
 ## Colab
 
-[`othello_colab.ipynb`](othello_colab.ipynb) runs the same pipeline on a
-CPU-only Colab runtime: it checks for a compiler, installs numpy, builds the
-engine, verifies it, runs `scripts/run_pipeline.py --quick` and renders the
-report. Set the `REPO` variable in the "Get the code" cell to your clone URL,
-or upload a zip of the project.
+No install needed: open
+[`othello_colab.ipynb` in Colab](https://colab.research.google.com/github/zuiehz90-design/othello-ai/blob/main/othello_colab.ipynb)
+and run the cells top to bottom. The notebook clones this repository, checks for
+compiler, installs numpy, builds the engine, verifies it, runs the pipeline and
+renders the report plus a one-screen summary of the matches and node counts.
+
+It defaults to `QUICK = True` (~2 min on the free CPU tier), which prints its
+own smaller-sample numbers. Set `QUICK = False` in the "Run the experiment" cell
+to run the published configuration (~5-10 min) and reproduce the tables above.
+`--workers` only changes scheduling, so a 2-vCPU runtime and a 20-core machine
+produce the same data and the same weights.
 
 ## What the pipeline does
 
