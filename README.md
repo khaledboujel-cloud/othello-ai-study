@@ -1,7 +1,7 @@
 # Othello: a learned branching heuristic and a learned evaluation
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zuiehz90-design/othello-ai/blob/main/othello_colab.ipynb)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://github.com/zuiehz90-design/othello-ai)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/khaledboujel-cloud/othello-ai-study/blob/main/othello_colab.ipynb)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://github.com/khaledboujel-cloud/othello-ai-study)
 
 A complete, CPU-only study of two questions:
 
@@ -82,8 +82,8 @@ No GPU, no network access, no dataset downloads.
 ## Quick start
 
 ```bash
-git clone https://github.com/zuiehz90-design/othello-ai.git
-cd othello-ai
+git clone https://github.com/khaledboujel-cloud/othello-ai-study.git
+cd othello-ai-study
 
 pip install -r requirements.txt
 
@@ -115,7 +115,7 @@ Useful flags: `--games`, `--eval-depth`, `--ord-positions`, `--label-depth`,
 ## Colab
 
 No install needed: open
-[`othello_colab.ipynb` in Colab](https://colab.research.google.com/github/zuiehz90-design/othello-ai/blob/main/othello_colab.ipynb)
+[`othello_colab.ipynb` in Colab](https://colab.research.google.com/github/khaledboujel-cloud/othello-ai-study/blob/main/othello_colab.ipynb)
 and run the cells top to bottom. The notebook clones this repository, checks for
 compiler, installs numpy, builds the engine, verifies it, runs the pipeline and
 renders the report plus a one-screen summary of the matches and node counts.
